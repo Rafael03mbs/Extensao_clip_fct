@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>CLIP Dashboard</title>
+  <style>
+    /* ── Reset & Base ──────────────────────────────── */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      width: 400px;
+      min-height: 200px;
+      max-height: 600px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #1a1d2e; }
+    ::-webkit-scrollbar-thumb { background: #3b4266; border-radius: 10px; }
+
+    /* ── Header ────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 12px;
+      background: linear-gradient(135deg, #1e2a4a 0%, #0f1117 100%);
+      border-bottom: 1px solid #1e2a4a;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .header-title { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+    .header-sub   { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    #btn-refresh {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 6px 10px;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+    #btn-refresh:hover:not(:disabled) {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      transform: rotate(20deg);
+    }
+    #btn-refresh:disabled { opacity: 0.4; cursor: not-allowed; }
+    #btn-refresh.spinning { animation: spin 0.8s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Tabs ───────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: #161925;
+      border-bottom: 1px solid #1a1d2e;
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 2px solid transparent;
+      outline: none;
+    }
+    .tab-btn:hover {
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.02);
+    }
+    .tab-btn.active {
+      color: #60a5fa;
+      border-bottom-color: #60a5fa;
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* ── Status Bar ─────────────────────────────────── */
+    .status-bar {
+      font-size: 11px;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-ok      { background: rgba(74,222,128,0.08); color: #4ade80; }
+    .status-loading { background: rgba(96,165,250,0.08); color: #60a5fa; }
+    .status-error   { background: rgba(248,113,113,0.1); color: #f87171; }
+    .status-info    { background: rgba(148,163,184,0.08); color: #94a3b8; }
+
+    /* ── Sections ────────────────────────────────────── */
+    .section {
+      padding: 14px 18px;
+      border-bottom: 1px solid #1a1d2e;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-badge {
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .badge-mestrado     { background: rgba(96,165,250,0.2); color: #60a5fa; }
+    .badge-licenciatura { background: rgba(251,191,36,0.2); color: #fbbf24; }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .media-chip {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+    .media-label { font-size: 10px; color: #64748b; }
+    .media-val   { font-size: 15px; font-weight: 700; }
+    .media-val.mestrado     { color: #60a5fa; }
+    .media-val.licenciatura { color: #fbbf24; }
+
+    /* ── Grade Items ─────────────────────────────────── */
+    .grade-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .grade-item:last-child { border-bottom: none; }
+
+    .grade-info  { flex: 1; min-width: 0; }
+
+    .grade-nome {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .grade-bar-wrap {
+      height: 3px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .grade-bar {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .grade-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .grade-nota  { font-size: 16px; font-weight: 700; line-height: 1; }
+    .grade-ects  { font-size: 10px; color: #475569; margin-top: 2px; }
+
+    .sem-dados { font-size: 12px; color: #475569; text-align: center; padding: 8px 0; }
+
+    /* ── Empty State ─────────────────────────────────── */
+    #empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px;
+      gap: 10px;
+    }
+    #empty-state .empty-icon { font-size: 32px; }
+    #empty-state p { font-size: 12px; color: #64748b; text-align: center; line-height: 1.6; }
+
+    /* ── Semesters View ────────────────────────────── */
+    .semester-block {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      margin-bottom: 15px;
+      padding: 12px;
+    }
+    .semester-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .semester-averages {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+    .sem-avg-badge {
+      background: rgba(255,255,255,0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: flex;
+      gap: 4px;
+    }
+    .sem-avg-badge.m { border-left: 2px solid #60a5fa; }
+    .sem-avg-badge.l { border-left: 2px solid #fbbf24; }
+    .sem-avg-lbl { color: #64748b; }
+    .sem-avg-val { font-weight: 700; color: #cbd5e1; }
+
+    .grade-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 6px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+    .grade-tag.m { background: rgba(96,165,250,0.15); color: #60a5fa; }
+    .grade-tag.l { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <span class="header-icon">📊</span>
+      <div>
+        <div class="header-title">CLIP Dashboard</div>
+        <div class="header-sub">Notas &amp; Médias · FCT NOVA</div>
+      </div>
+    </div>
+    <button id="btn-refresh" title="Atualizar notas">🔄</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-btn-geral" data-tab="content-geral">Geral (Resumo)</button>
+    <button class="tab-btn" id="tab-btn-semestres" data-tab="content-semestres">Por Semestre</button>
+  </div>
+
+  <!-- Status -->
+  <div id="status-bar" class="status-bar status-info">A carregar dados...</div>
+
+  <!-- Empty state -->
+  <div id="empty-state">
+    <span class="empty-icon">🎓</span>
+    <p>Nenhuma nota em cache.<br>Abre o CLIP no browser e clica <strong>🔄</strong> para sincronizar.</p>
+  </div>
+
+  <!-- Conteúdo Tab Geral -->
+  <div id="content-geral" class="tab-content">
+    <!-- Mestrado -->
+    <div class="section" id="sec-mestrado">
+      <div class="section-header">
+        <div class="section-badge badge-mestrado">M</div>
+        <span class="section-label">Mestrado</span>
+        <div class="media-chip">
+          <span class="media-label">Média</span>
+          <span class="media-val mestrado" id="media-mestrado">--</span>
+        </div>
+      </div>
+      <div id="list-mestrado"></div>
+    </div>
+
+    <!-- Licenciatura (escondida se não houver dados) -->
+    <div class="section" id="sec-licenciatura" style="display:none;">
+      <div class="section-header">
+        <div class="section-badge badge-licenciatura">L</div>
+        <span class="section-label">Licenciatura</span>
+        <div class="media-chip">
+          <span class="media-label">Média</span>
+          <span class="media-val licenciatura" id="media-licenciatura">--</span>
+        </div>
+      </div>
+      <div id="list-licenciatura"></div>
+    </div>
+  </div>
+
+  <!-- Conteúdo Tab Semestres -->
+  <div id="content-semestres" class="tab-content" style="display:none; padding: 14px 18px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; background: rgba(255,255,255,0.02); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+      <span style="font-size: 12px; font-weight: 600; color: #94a3b8;">Ano Letivo:</span>
+      <select id="select-ano" style="background: #161925; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 4px 8px; font-size: 12px; outline: none; cursor: pointer; font-weight: 600;">
+      </select>
+    </div>
+    <div id="list-semestres"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

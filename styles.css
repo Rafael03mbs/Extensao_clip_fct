@@ -1,0 +1,519 @@
+/* styles.css */
+
+:root {
+  --primary-color: #005A9C;
+  --bg-color: #121212;
+  --text-color: #e0e0e0;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+/* =========================================
+   1. DASHBOARD DE ACESSO RÁPIDO
+   ========================================= */
+#clip-quick-access {
+  background: linear-gradient(135deg, #005A9C 0%, #003d6e 100%);
+  color: white;
+  padding: 20px;
+  margin: 15px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  position: relative;
+  z-index: 9999;
+}
+
+#clip-quick-access h2 {
+  margin: 0 0 15px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: white !important;
+}
+
+.quick-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.quick-btn {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  text-decoration: none !important;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 15px;
+  transition: all 0.2s ease-in-out;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-btn:hover {
+  background-color: white !important;
+  color: #005A9C !important;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+
+/* Cores especiais para cadeiras vs ferramentas */
+.cadeira-btn {
+  background-color: rgba(255, 215, 0, 0.15) !important;
+  border-color: rgba(255, 215, 0, 0.3) !important;
+}
+
+.cadeira-btn:hover {
+  background-color: #ffd700 !important;
+  color: #1a1a1a !important;
+}
+
+/* =========================================
+   2. ESTILIZAÇÃO DA PÁGINA DE LOGIN
+   ========================================= */
+input[type="text"],
+input[type="password"] {
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  margin: 4px 0 !important;
+  transition: border-color 0.3s ease !important;
+}
+
+input[type="submit"], 
+button {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 10px 16px !important;
+  cursor: pointer !important;
+  font-weight: bold;
+  transition: background-color 0.3s ease, transform 0.1s ease !important;
+}
+
+input[type="submit"]:hover, 
+button:hover {
+  background-color: #003d6e !important;
+}
+
+/* =========================================
+   3. MODERNIZAR TABELAS ANTIGAS
+   ========================================= */
+table {
+  border-radius: 8px !important;
+  border-collapse: collapse !important;
+}
+
+.esconder-elemento {
+  display: none !important;
+}
+
+/* =========================================
+   4. DARK MODE GLOBAL (ABRANGENTE E MODERNO)
+   ========================================= */
+
+/* 1. Reset Global - Fundo Principal */
+html.dark-mode-active,
+body.dark-mode-active,
+.dark-mode-active {
+  background-color: #121212 !important;
+  color: #e0e0e0 !important;
+}
+
+/* 2. Reset de Containers, Tabelas, Divs, Listas, Formulários e Elementos Estruturais */
+.dark-mode-active div:not(#clip-quick-access):not(#clip-quick-access *),
+.dark-mode-active form,
+.dark-mode-active fieldset,
+.dark-mode-active legend,
+.dark-mode-active table,
+.dark-mode-active tbody,
+.dark-mode-active thead,
+.dark-mode-active tfoot,
+.dark-mode-active tr,
+.dark-mode-active ol,
+.dark-mode-active ul,
+.dark-mode-active li,
+.dark-mode-active dl,
+.dark-mode-active dt,
+.dark-mode-active dd,
+.dark-mode-active section,
+.dark-mode-active main,
+.dark-mode-active article,
+.dark-mode-active aside,
+.dark-mode-active header,
+.dark-mode-active footer,
+.dark-mode-active center,
+.dark-mode-active p,
+.dark-mode-active blockquote,
+.dark-mode-active iframe,
+.dark-mode-active embed,
+.dark-mode-active object {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: #e0e0e0 !important;
+  border-color: #333333 !important;
+}
+
+/* 3. Limpeza Universal de Atributos e Estilos Inline Claros */
+.dark-mode-active *[bgcolor],
+.dark-mode-active *[background],
+.dark-mode-active *[style*="background: white"],
+.dark-mode-active *[style*="background:white"],
+.dark-mode-active *[style*="background: #fff"],
+.dark-mode-active *[style*="background:#fff"],
+.dark-mode-active *[style*="background: #ffffff"],
+.dark-mode-active *[style*="background:#ffffff"],
+.dark-mode-active *[style*="background-color: white"],
+.dark-mode-active *[style*="background-color:white"],
+.dark-mode-active *[style*="background-color: #fff"],
+.dark-mode-active *[style*="background-color:#fff"],
+.dark-mode-active *[style*="background-color: #ffffff"],
+.dark-mode-active *[style*="background-color:#ffffff"],
+.dark-mode-active *[style*="background-color: rgb(255, 255, 255)"],
+.dark-mode-active *[style*="background-color:rgb(255,255,255)"],
+.dark-mode-active *[style*="background-color: rgb(240, 240, 240)"],
+.dark-mode-active *[style*="background-color: rgb(245, 245, 245)"],
+.dark-mode-active *[style*="background-color: #f"],
+.dark-mode-active *[style*="background-color:#f"],
+.dark-mode-active *[style*="background: #f"],
+.dark-mode-active *[style*="background:#f"],
+.dark-mode-active *[style*="background-color: #e"],
+.dark-mode-active *[style*="background-color:#e"],
+.dark-mode-active *[style*="background: #e"],
+.dark-mode-active *[style*="background:#e"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 4. Caixas, Janelas, Formulários, Painéis e Classes "tb_" do CLIP */
+.dark-mode-active [class*="tb_"],
+.dark-mode-active [class*="_grd"],
+.dark-mode-active .tb_header,
+.dark-mode-active .tb_body_grd,
+.dark-mode-active .tb_body_grd_content,
+.dark-mode-active .tb_footer_grd,
+.dark-mode-active .tb_body,
+.dark-mode-active .tb_footer,
+.dark-mode-active fieldset,
+.dark-mode-active .caixa,
+.dark-mode-active .caixa_conteudo,
+.dark-mode-active .janela,
+.dark-mode-active .janela_conteudo,
+.dark-mode-active .formulario,
+.dark-mode-active .formulario_conteudo,
+.dark-mode-active .painel,
+.dark-mode-active .bloco,
+.dark-mode-active .scroll,
+.dark-mode-active .rolamento,
+.dark-mode-active .inquerito,
+.dark-mode-active .questionario,
+.dark-mode-active .grelha,
+.dark-mode-active .escala {
+  background-image: none !important;
+  background-color: #181818 !important;
+  border-color: #2d2d2d !important;
+  color: #e0e0e0 !important;
+}
+
+.dark-mode-active .tb_header {
+  background: #242424 !important;
+  background-color: #242424 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #383838 !important;
+  border-bottom: none !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-weight: 600 !important;
+}
+
+.dark-mode-active .tb_body_grd {
+  background: #181818 !important;
+  background-color: #181818 !important;
+  background-image: none !important;
+  border-left: 1px solid #2d2d2d !important;
+  border-right: 1px solid #2d2d2d !important;
+}
+
+.dark-mode-active .tb_body_grd_content {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #e0e0e0 !important;
+}
+
+.dark-mode-active .tb_footer_grd {
+  background: #181818 !important;
+  background-color: #181818 !important;
+  background-image: none !important;
+  border: 1px solid #2d2d2d !important;
+  border-top: none !important;
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+  min-height: 8px !important;
+}
+
+/* Inquéritos (Sistema ICSS e Listas de Perguntas) */
+.dark-mode-active [class*="icss_"],
+.dark-mode-active .icss_obrigado,
+.dark-mode-active .icss_close,
+.dark-mode-active li.disable,
+.dark-mode-active li.enable,
+.dark-mode-active li[class*="disable"],
+.dark-mode-active li[class*="enable"] {
+  background-image: none !important;
+  background-color: transparent !important;
+  color: #e0e0e0 !important;
+  border-color: #333333 !important;
+}
+
+.dark-mode-active ol > li {
+  background-color: #181818 !important;
+  border: 1px solid #2d2d2d !important;
+  border-radius: 8px !important;
+  padding: 12px 16px !important;
+  margin-bottom: 16px !important;
+  color: #ffffff !important;
+}
+
+.dark-mode-active ol > li > ul,
+.dark-mode-active ol > li > ol {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+.dark-mode-active li.disable,
+.dark-mode-active li.enable,
+.dark-mode-active ul > li {
+  background-color: transparent !important;
+  border-color: #2a2a2a !important;
+  color: #e0e0e0 !important;
+}
+
+.dark-mode-active hr {
+  border: none !important;
+  border-top: 1px solid #333333 !important;
+  background: transparent !important;
+  margin: 16px 0 !important;
+}
+
+.dark-mode-active .icss_obrigado {
+  color: #a0a0a0 !important;
+  font-style: italic !important;
+}
+
+.dark-mode-active .icss_close {
+  background: transparent !important;
+  color: #e0e0e0 !important;
+  border: none !important;
+}
+
+/* 5. Células de Tabela */
+.dark-mode-active td {
+  background-color: #161616 !important;
+  color: #e0e0e0 !important;
+  border-color: #2a2a2a !important;
+}
+
+/* Linhas de Dados e Destaques */
+.dark-mode-active .selecção_1_1,
+.dark-mode-active .selecção_2_1,
+.dark-mode-active .linhas_pares,
+.dark-mode-active .linhas_pares td,
+.dark-mode-active tr.linhas_pares > td {
+  background-color: #1c1c1c !important;
+  border: 1px solid #333333 !important;
+  color: #e0e0e0 !important;
+}
+
+.dark-mode-active .selecção_1_2,
+.dark-mode-active .selecção_2_2,
+.dark-mode-active .linhas_impares,
+.dark-mode-active .linhas_impares td,
+.dark-mode-active tr.linhas_impares > td {
+  background-color: #242424 !important;
+  border: 1px solid #333333 !important;
+  color: #e0e0e0 !important;
+}
+
+.dark-mode-active .seleccionado,
+.dark-mode-active tr.seleccionado td {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 1px solid #3b82f6 !important;
+}
+
+/* 6. Cabeçalhos, Títulos Oficiais e Separadores */
+.dark-mode-active th, 
+.dark-mode-active caption,
+.dark-mode-active legend,
+.dark-mode-active .titulos, 
+.dark-mode-active .titulo,
+.dark-mode-active .titulos_tabela,
+.dark-mode-active .titulo_tabela,
+.dark-mode-active .titulo_janela,
+.dark-mode-active .titulo_caixa,
+.dark-mode-active .cabecalho,
+.dark-mode-active .cabecalho_tabela,
+.dark-mode-active .cabecalho_janela,
+.dark-mode-active .cabecalho_caixa,
+.dark-mode-active .subtitulo,
+.dark-mode-active .separador {
+  background-color: #242424 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #383838 !important;
+}
+
+/* Blocos com destaques e inline CSS específicos */
+.dark-mode-active tr[style*="background-color: #508290"] td,
+.dark-mode-active div[style*="color: white"] {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 1px solid #3b82f6 !important;
+}
+
+/* 7. Textos, Imagens e Links */
+.dark-mode-active font { color: inherit !important; }
+.dark-mode-active span[style*="color: #205260"] { color: #93c5fd !important; }
+.dark-mode-active td[style*="color: #307A96"] { color: #93c5fd !important; }
+
+.dark-mode-active a:not(.quick-btn) { color: #60a5fa !important; text-decoration: none !important; }
+.dark-mode-active a:not(.quick-btn):hover { color: #93c5fd !important; text-decoration: underline !important; }
+
+/* Logótipo da FCT/NOVA */
+.dark-mode-active img[src*="logo_fctunl"] {
+  background-color: transparent !important;
+  filter: invert(1) hue-rotate(180deg) brightness(1.2) !important; 
+}
+
+/* Suavizar restantes imagens */
+.dark-mode-active img:not([src*="logo_fctunl"]) {
+  filter: brightness(0.85) contrast(1.1);
+}
+
+/* 8. Scrollbars Modernas */
+.dark-mode-active * {
+  scrollbar-width: thin;
+  scrollbar-color: #444444 #1a1a1a;
+}
+
+.dark-mode-active ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark-mode-active ::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+.dark-mode-active ::-webkit-scrollbar-thumb {
+  background: #444444;
+  border-radius: 4px;
+}
+
+.dark-mode-active ::-webkit-scrollbar-thumb:hover {
+  background: #666666;
+}
+
+/* 9. Formulários, Inputs, Radios e Botões */
+.dark-mode-active input:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="radio"]):not([type="checkbox"]), 
+.dark-mode-active select, 
+.dark-mode-active textarea {
+  background-color: #242424 !important; 
+  color: #ffffff !important; 
+  border: 1px solid #444444 !important;
+  border-radius: 6px !important;
+  padding: 6px 10px !important;
+}
+
+.dark-mode-active input:not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="radio"]):not([type="checkbox"]):focus, 
+.dark-mode-active select:focus, 
+.dark-mode-active textarea:focus {
+  border-color: #005A9C !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(0, 90, 156, 0.4) !important;
+}
+
+/* Radio buttons e Checkboxes em Inquéritos */
+.dark-mode-active input[type="radio"],
+.dark-mode-active input[type="checkbox"] {
+  accent-color: #3b82f6 !important;
+  cursor: pointer !important;
+}
+
+/* Botões Gerais */
+.dark-mode-active input[type="submit"],
+.dark-mode-active input[type="button"],
+.dark-mode-active input[type="reset"],
+.dark-mode-active button,
+.dark-mode-active a.botao,
+.dark-mode-active .botao {
+  background-color: var(--primary-color) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 6px !important;
+  padding: 8px 16px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  transition: background-color 0.2s ease, transform 0.1s ease !important;
+}
+
+.dark-mode-active input[type="submit"]:hover,
+.dark-mode-active input[type="button"]:hover,
+.dark-mode-active button:hover,
+.dark-mode-active a.botao:hover,
+.dark-mode-active .botao:hover {
+  background-color: #003d6e !important;
+}
+
+/* Botões Especiais de Inquéritos / Ações Específicas */
+.dark-mode-active input[value*="Apagar"],
+.dark-mode-active input[value*="Limpar"],
+.dark-mode-active button[name*="apagar"] {
+  background-color: #7f1d1d !important;
+  border-color: #991b1b !important;
+}
+
+.dark-mode-active input[value*="Apagar"]:hover,
+.dark-mode-active input[value*="Limpar"]:hover,
+.dark-mode-active button[name*="apagar"]:hover {
+  background-color: #991b1b !important;
+}
+
+.dark-mode-active input[value*="Imprimir"],
+.dark-mode-active button[name*="imprimir"] {
+  background-color: #374151 !important;
+  border-color: #4b5563 !important;
+}
+
+.dark-mode-active input[value*="Imprimir"]:hover,
+.dark-mode-active button[name*="imprimir"]:hover {
+  background-color: #4b5563 !important;
+}
+
+/* 10. Inquéritos e Questionários */
+.dark-mode-active .inquerito,
+.dark-mode-active .questionario,
+.dark-mode-active .grelha,
+.dark-mode-active .escala,
+.dark-mode-active table[border="1"],
+.dark-mode-active table[border="0"] {
+  border-color: #333333 !important;
+}
+
+.dark-mode-active tr:hover td {
+  background-color: #1a2234 !important;
+}
+
+/* 11. Ocultar Acesso Rápido em PDFs e Objetos */
+body:has(embed[type="application/pdf"]) #clip-quick-access,
+body:has(object[type="application/pdf"]) #clip-quick-access,
+embed[type="application/pdf"] ~ #clip-quick-access {
+  display: none !important;
+}
