@@ -507,10 +507,6 @@ body.dark-mode-active,
   border-color: #333333 !important;
 }
 
-.dark-mode-active tr:hover td {
-  background-color: #1a2234 !important;
-}
-
 /* 11. Ocultar Acesso Rápido em PDFs e Objetos */
 body:has(embed[type="application/pdf"]) #clip-quick-access,
 body:has(object[type="application/pdf"]) #clip-quick-access,

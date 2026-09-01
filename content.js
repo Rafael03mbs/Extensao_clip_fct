@@ -186,10 +186,11 @@ function sanitizarDarkElements(root = document) {
     for (let i = 0; i < comStyle.length; i++) {
       const el = comStyle[i];
       if (el.closest && el.closest('#clip-quick-access')) continue;
+      if (el.classList && el.classList.contains('clip-aula-colorida')) continue; // Ignorar as células de horário que colorimos
       
       // Se for elemento de caixa legada (tb_), desativar imagem de fundo
-      if (el.className && (el.className.includes('tb_') || el.className.includes('_grd'))) {
-        el.style.backgroundImage = 'none';
+      if (el.className && (typeof el.className === 'string') && (el.className.includes('tb_') || el.className.includes('_grd'))) {
+        el.style.setProperty('background-image', 'none', 'important');
         if (el.className.includes('tb_header')) {
           el.style.backgroundColor = '#242424';
         } else {
@@ -198,8 +199,8 @@ function sanitizarDarkElements(root = document) {
       }
 
       // Se for elemento de inquérito
-      if (el.className && (el.className.includes('icss_') || el.className.includes('disable') || el.className.includes('enable'))) {
-        el.style.backgroundImage = 'none';
+      if (el.className && (typeof el.className === 'string') && (el.className.includes('icss_') || el.className.includes('disable') || el.className.includes('enable'))) {
+        el.style.setProperty('background-image', 'none', 'important');
         el.style.backgroundColor = 'transparent';
       }
 
@@ -225,7 +226,7 @@ function sanitizarDarkElements(root = document) {
             st.textContent = `
               html, body { background-color: #121212 !important; color: #e0e0e0 !important; }
               div, table, tr, td, th, form, fieldset, p, span { background-color: transparent !important; color: #e0e0e0 !important; }
-              [bgcolor] { background-color: transparent !important; }
+              [bgcolor]:not(.clip-aula-colorida) { background-color: transparent !important; }
               input, select, textarea { background-color: #242424 !important; color: #fff !important; }
             `;
             (iframeDoc.head || iframeDoc.documentElement).appendChild(st);
@@ -239,10 +240,17 @@ function sanitizarDarkElements(root = document) {
 // Iniciar MutationObserver para sanitização contínua
 try {
   const observer = new MutationObserver((mutations) => {
+    let shouldSanitize = false;
     for (const m of mutations) {
       if (m.addedNodes && m.addedNodes.length > 0) {
-        sanitizarDarkElements(document);
+        shouldSanitize = true;
         break;
+      }
+    }
+    if (shouldSanitize) {
+      sanitizarDarkElements(document);
+      if (window.location.href.toLowerCase().includes('hor%e1rio') || window.location.href.toLowerCase().includes('horário')) {
+          colorirHorario();
       }
     }
   });
@@ -263,6 +271,151 @@ if (document.readyState === "loading") {
 } else {
   initExtension();
 }
+
+
+// ==========================================
+// FUNÇÃO PARA COLORIR O HORÁRIO
+// ==========================================
+function colorirHorario() {
+  const isHorario = window.location.href.toLowerCase().includes('hor%e1rio') || window.location.href.toLowerCase().includes('horário');
+  if (!isHorario) return;
+
+  // Paleta arco-íris: vermelho, laranja, amarelo, verde, azul, índigo, violeta
+  // lBonus: compensação de lightness para cores quentes não ficarem castanhas
+  const PALETA = [
+    { h:   0, lBonus: 18 },  // Vermelho
+    { h:  28, lBonus: 14 },  // Laranja
+    { h:  55, lBonus: 16 },  // Amarelo
+    { h: 120, lBonus:  0 },  // Verde
+    { h: 210, lBonus:  0 },  // Azul
+    { h: 255, lBonus:  0 },  // Índigo
+    { h: 290, lBonus:  2 },  // Violeta
+  ];
+
+  const getPaletteEntry = (name) => {
+    const normalized = name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    let hash = 0;
+    for (let i = 0; i < normalized.length; i++) {
+      hash = normalized.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return PALETA[Math.abs(hash) % PALETA.length];
+  };
+
+  let styleBlock = document.getElementById('clip-horario-custom-colors');
+  if (!styleBlock) {
+      styleBlock = document.createElement('style');
+      styleBlock.id = 'clip-horario-custom-colors';
+      document.head.appendChild(styleBlock);
+  }
+
+  let cssRules = '';
+  let aulaCount = document.querySelectorAll('[data-clip-aula]').length;
+
+  // O CLIP usa a classe "turno_SIGLA_tipo_num" para as células com aulas
+  const tds = document.querySelectorAll('td.celulaDeCalendario, td[class*="turno_"]');
+
+  tds.forEach(td => {
+    if (td.hasAttribute('data-clip-aula')) return;
+
+    let nomeCadeira = '';
+    let tipoTurma = '';
+
+    const classList = Array.from(td.classList);
+    const turnoClass = classList.find(c => c.startsWith('turno_'));
+    if (turnoClass) {
+      const partes = turnoClass.replace(/^turno_/, '').split('_');
+      if (partes.length >= 2) {
+        tipoTurma = partes[partes.length - 2].toUpperCase();
+      }
+    }
+
+    const titleAttr = td.getAttribute('title');
+    if (titleAttr && titleAttr.trim()) {
+      nomeCadeira = titleAttr.trim();
+    }
+
+    if (!nomeCadeira) {
+      const linkUnidade = td.querySelector('a[href*="unidade="], a[href*="acto_curricular="], a[href*="detalhes"]');
+      if (linkUnidade) nomeCadeira = linkUnidade.innerText.trim();
+    }
+
+    if (!nomeCadeira && turnoClass) {
+      const partes = turnoClass.replace(/^turno_/, '').split('_');
+      nomeCadeira = partes.slice(0, partes.length - 2).join('_');
+    }
+
+    if (!tipoTurma) {
+      const links = td.querySelectorAll('a');
+      for (const link of links) {
+        const lt = link.innerText.trim();
+        const m = lt.match(/^(TP|PL|TC|OT|T|P|S|L)[\.\s]*\d+$/i);
+        if (m) { tipoTurma = m[1].toUpperCase(); break; }
+      }
+    }
+
+    if (!nomeCadeira || !turnoClass) return;
+
+    td.removeAttribute('onmouseover');
+    td.removeAttribute('onmouseout');
+    td.removeAttribute('bgcolor');
+    const tr = td.closest('tr');
+    if (tr) {
+      tr.removeAttribute('onmouseover');
+      tr.removeAttribute('onmouseout');
+    }
+
+    const { h, lBonus } = getPaletteEntry(nomeCadeira);
+    let bgValue, borderColor;
+    // Texto escuro apenas para amarelo (muito claro), branco para os restantes
+    const textColor = (h >= 45 && h <= 70) ? '#1a1a1a' : '#ffffff';
+
+    if (tipoTurma === 'T') {
+      const l = 40 + lBonus, s = 55;
+      bgValue = `hsl(${h}, ${s}%, ${l}%)`;
+      borderColor = `hsl(${h}, ${s}%, ${l + 15}%)`;
+    } else if (tipoTurma === 'TP' || tipoTurma === 'TC') {
+      const l = 30 + lBonus, s = 70;
+      const c1 = `hsl(${h}, ${s}%, ${l}%)`;
+      const c2 = `hsl(${h}, ${s}%, ${l + 10}%)`;
+      bgValue = `repeating-linear-gradient(45deg, ${c1}, ${c1} 8px, ${c2} 8px, ${c2} 16px)`;
+      borderColor = `hsl(${h}, ${s}%, ${l + 20}%)`;
+    } else {
+      // P, PL, L, OT
+      const l = 22 + lBonus, s = 75;
+      bgValue = `hsl(${h}, ${s}%, ${l}%)`;
+      borderColor = `hsl(${h}, ${s}%, ${l + 20}%)`;
+    }
+
+    const cellId = `clip-aula-${aulaCount++}`;
+    td.setAttribute('data-clip-aula', cellId);
+    td.classList.add('clip-aula-colorida');
+
+    cssRules += `
+        td[data-clip-aula="${cellId}"] {
+            background: ${bgValue} !important;
+            color: ${textColor} !important;
+            border: 1px solid ${borderColor} !important;
+        }
+        tr:hover td[data-clip-aula="${cellId}"],
+        td[data-clip-aula="${cellId}"]:hover {
+            background: ${bgValue} !important;
+        }
+        td[data-clip-aula="${cellId}"] * {
+            color: ${textColor} !important;
+        }
+        td[data-clip-aula="${cellId}"] a {
+            text-decoration: none !important;
+            font-weight: 600 !important;
+            border-bottom: 1px dotted rgba(0,0,0,0.25) !important;
+        }
+    `;
+  });
+
+  if (cssRules) {
+      styleBlock.textContent += cssRules;
+  }
+}
+
 
 function isPaginaPdfOuFicheiro() {
   const url = window.location.href.toLowerCase();
@@ -286,6 +439,11 @@ function initExtension() {
   if (localStorage.getItem('clip_dark_mode') !== 'false') {
       if (document.body) document.body.classList.add('dark-mode-active');
       sanitizarDarkElements(document);
+  }
+
+  // Correr logica de colorir horario
+  if (window.location.href.toLowerCase().includes('hor%e1rio') || window.location.href.toLowerCase().includes('horário')) {
+      colorirHorario();
   }
 
   // Apenas renderizar o Painel de Acesso Rápido na frame principal (top-level) e fora de inquéritos/login/PDFs
