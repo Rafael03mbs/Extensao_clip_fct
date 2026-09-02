@@ -669,14 +669,6 @@ async function criarPainelAcessoRapido() {
   
   if (alunoId) {
       urlCadeiras = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo?aluno=${alunoId}&institui%E7%E3o=${instId}&ano_lectivo=${anoIdNavegacao}`;
-  } else {
-      const linkAnoLectivo = todosLinks.find(a => {
-         const raw = a.getAttribute('href') || "";
-         return raw.indexOf('ano_lectivo?') !== -1 && raw.indexOf('aluno=') !== -1;
-      });
-      if (linkAnoLectivo) {
-          urlCadeiras = buildSafeUrl(linkAnoLectivo.getAttribute('href'), baseURL);
-      }
   }
 
   cadeirasContainer.innerHTML = `<span style='font-size:14px; color:#ddd'>A procurar cadeiras do ${periodoAtual.nome}... ⏳</span>`;

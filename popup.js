@@ -21,12 +21,48 @@ const tabBtnSemestres = document.getElementById('tab-btn-semestres');
 const contentGeral    = document.getElementById('content-geral');
 const contentSemestres = document.getElementById('content-semestres');
 
+// Elementos de Atualização do GitHub
+const btnCheckUpdate   = document.getElementById('btn-check-update');
+const checkUpdateIcon  = document.getElementById('check-update-icon');
+const checkUpdateText  = document.getElementById('check-update-text');
+const updateBanner     = document.getElementById('update-banner');
+const newVersionTag    = document.getElementById('new-version-tag');
+const btnReloadExt     = document.getElementById('btn-reload-ext');
+const extVersionLabel  = document.getElementById('ext-version');
+
 // ── Ao abrir o popup ──────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  // Inicializar indicador de versão no footer
+  if (extVersionLabel) {
+    const localVer = chrome.runtime.getManifest().version;
+    extVersionLabel.textContent = `v${localVer}`;
+  }
+
   inicializarDropdownAno(() => {
     carregarDoCache();
   });
   inicializarAbas();
+
+  // Verificar atualizações em segundo plano silenciosamente
+  verificarAtualizacaoGitHub(true);
+
+  // Botão manual de verificação no rodapé
+  if (btnCheckUpdate) {
+    btnCheckUpdate.addEventListener('click', () => {
+      verificarAtualizacaoGitHub(false);
+    });
+  }
+
+  // Botão de recarregar a extensão em memória
+  if (btnReloadExt) {
+    btnReloadExt.addEventListener('click', () => {
+      btnReloadExt.textContent = 'A recarregar...';
+      btnReloadExt.disabled = true;
+      setTimeout(() => {
+        chrome.runtime.reload();
+      }, 150);
+    });
+  }
 
   btnRefresh.addEventListener('click', () => {
     setStatus('loading', 'A atualizar...');
@@ -635,3 +671,80 @@ function resetRefreshBtn() {
   btnRefresh.disabled = false;
   btnRefresh.classList.remove('spinning');
 }
+
+// ── Verificação de Atualizações GitHub ───────────────────────────────────────
+const GITHUB_RAW_MANIFEST = 'https://raw.githubusercontent.com/Rafael03mbs/Extensao_clip_fct/main/manifest.json';
+
+/**
+ * Compara duas versões numéricas (ex: "1.1" vs "1.2" ou "1.1.1")
+ * Retorna: 1 se v1 > v2, -1 se v1 < v2, 0 se iguais
+ */
+function compararVersoes(v1, v2) {
+  if (!v1 || !v2) return 0;
+  const p1 = v1.toString().split('.').map(n => parseInt(n, 10) || 0);
+  const p2 = v2.toString().split('.').map(n => parseInt(n, 10) || 0);
+  const maxLen = Math.max(p1.length, p2.length);
+
+  for (let i = 0; i < maxLen; i++) {
+    const n1 = p1[i] || 0;
+    const n2 = p2[i] || 0;
+    if (n1 > n2) return 1;
+    if (n1 < n2) return -1;
+  }
+  return 0;
+}
+
+/**
+ * Consulta o repositório GitHub para verificar se existe uma versão mais recente
+ * @param {boolean} silencioso - Se true, não altera status bar quando já atualizado ou em caso de erro
+ */
+async function verificarAtualizacaoGitHub(silencioso = false) {
+  const localVer = chrome.runtime.getManifest().version;
+
+  if (!silencioso && btnCheckUpdate) {
+    btnCheckUpdate.disabled = true;
+    if (checkUpdateIcon) checkUpdateIcon.textContent = '⏳';
+    if (checkUpdateText) checkUpdateText.textContent = 'A verificar...';
+  }
+
+  try {
+    const url = `${GITHUB_RAW_MANIFEST}?_nocache=${Date.now()}`;
+    const resp = await fetch(url, { cache: 'no-store' });
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    const remoteData = await resp.json();
+    const remoteVer = remoteData.version;
+
+    if (remoteVer && compararVersoes(remoteVer, localVer) > 0) {
+      // Existe uma versão mais recente no GitHub!
+      if (newVersionTag) newVersionTag.textContent = `v${remoteVer}`;
+      if (updateBanner) updateBanner.style.display = 'flex';
+
+      if (!silencioso) {
+        setStatus('ok', `Nova versão v${remoteVer} disponível no GitHub!`);
+      }
+    } else {
+      // Já se encontra atualizado
+      if (updateBanner) updateBanner.style.display = 'none';
+
+      if (!silencioso) {
+        setStatus('ok', `A extensão já está na versão mais recente (v${localVer}).`);
+      }
+    }
+  } catch (err) {
+    console.warn('Não foi possível verificar atualizações no GitHub:', err);
+    if (!silencioso) {
+      setStatus('error', 'Erro ao consultar o GitHub. Verifica a tua ligação.');
+    }
+  } finally {
+    if (!silencioso && btnCheckUpdate) {
+      btnCheckUpdate.disabled = false;
+      if (checkUpdateIcon) checkUpdateIcon.textContent = '⚡';
+      if (checkUpdateText) checkUpdateText.textContent = 'Verificar Atualizações';
+    }
+  }
+}
+

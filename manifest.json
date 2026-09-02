@@ -11,7 +11,8 @@
   ],
 
   "host_permissions": [
-    "*://clip.fct.unl.pt/*"
+    "*://clip.fct.unl.pt/*",
+    "https://raw.githubusercontent.com/Rafael03mbs/Extensao_clip_fct/*"
   ],
   "content_scripts": [
     {

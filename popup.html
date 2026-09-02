@@ -259,6 +259,131 @@
     }
     .grade-tag.m { background: rgba(96,165,250,0.15); color: #60a5fa; }
     .grade-tag.l { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    /* ── Update Banner ──────────────────────────────── */
+    .update-banner {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.35), rgba(15, 23, 42, 0.7));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 8px;
+      margin: 10px 14px 4px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .update-banner-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .update-icon {
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .update-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .update-desc {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+    .update-desc code {
+      background: rgba(255,255,255,0.08);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 10px;
+      color: #60a5fa;
+    }
+    .update-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .update-btn {
+      flex: 1;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .update-btn.link-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .update-btn.link-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .update-btn.reload-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+    }
+    .update-btn.reload-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* ── Footer ─────────────────────────────────────── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: #0b0d12;
+      border-top: 1px solid #1a1d2e;
+      margin-top: 10px;
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .footer-github {
+      color: #64748b;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-github:hover {
+      color: #94a3b8;
+      text-decoration: underline;
+    }
+    .btn-check-update {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-check-update:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-check-update:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -283,6 +408,21 @@
 
   <!-- Status -->
   <div id="status-bar" class="status-bar status-info">A carregar dados...</div>
+
+  <!-- Banner de Atualização do GitHub -->
+  <div id="update-banner" class="update-banner" style="display:none;">
+    <div class="update-banner-header">
+      <span class="update-icon">🚀</span>
+      <div class="update-texts">
+        <div class="update-title">Nova versão disponível: <span id="new-version-tag"></span></div>
+        <div class="update-desc">Faz <code>git pull</code> e clica em recarregar para aplicar as novidades.</div>
+      </div>
+    </div>
+    <div class="update-actions">
+      <a id="link-github-repo" href="https://github.com/Rafael03mbs/Extensao_clip_fct" target="_blank" class="update-btn link-btn">Ver no GitHub</a>
+      <button id="btn-reload-ext" class="update-btn reload-btn" title="Recarrega a extensão em execução">Recarregar</button>
+    </div>
+  </div>
 
   <!-- Empty state -->
   <div id="empty-state">
@@ -327,6 +467,18 @@
       </select>
     </div>
     <div id="list-semestres"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">
+      <span class="footer-version" id="ext-version">v1.1</span>
+      <span class="footer-dot">·</span>
+      <a href="https://github.com/Rafael03mbs/Extensao_clip_fct" target="_blank" class="footer-github">GitHub</a>
+    </div>
+    <button id="btn-check-update" class="btn-check-update" title="Verificar atualizações no GitHub">
+      <span id="check-update-icon">⚡</span> <span id="check-update-text">Verificar Atualizações</span>
+    </button>
   </div>
 
   <script src="popup.js"></script>
