@@ -587,52 +587,67 @@ async function criarPainelAcessoRapido() {
 
   const baseURL = window.location.href;
   const isUnidadesPage = baseURL.indexOf('/unidades') !== -1 && baseURL.indexOf('&unidade=') === -1;
-  const todosLinks = Array.from(document.querySelectorAll('a'));
+  const now = new Date();
+  // Ano letivo corrente calculado pela data do sistema (ex: setembro 2026 → ano 2027)
+  const anoIdNavegacao = (now.getMonth() >= 8 ? now.getFullYear() + 1 : now.getFullYear()).toString();
+  let alunoId = "";
+  let instId = "97747";
 
-  // 1. FERRAMENTAS DINÂMICAS: Horário e Testes de Avaliação
+  // Ler apenas aluno e inst da cache — NUNCA o ano (para não ficar preso num ano antigo)
+  try {
+      alunoId = localStorage.getItem('clip_aluno_id') || "";
+      instId = localStorage.getItem('clip_inst_id') || "97747";
+  } catch(e) {}
+
+  // Limpar valor de aluno incorreto que possa ter ficado gravado de listas de turmas
+  if (alunoId === '111025') alunoId = "";
+
+  // 1. Extrair aluno e inst do URL atual (só se for a área pessoal /utente/eu/)
+  const currentUrl = window.location.href;
+  if (currentUrl.includes('/utente/eu/')) {
+      const matchAluno = currentUrl.match(/[?&]aluno=(\d+)/);
+      const matchInst = currentUrl.match(/[?&](?:institui%E7%E3o|instituicao)=(\d+)/);
+      if (matchAluno) alunoId = matchAluno[1];
+      if (matchInst) instId = matchInst[1];
+      // Nota: NÃO lemos ano_lectivo do URL para não usar um ano antigo
+  }
+
+  // 2. Extrair de links de navegação pessoal (barra_de_escolhas e /utente/eu/aluno/)
+  // Links sem "/eu/" são de outros alunos e NÃO devem ser lidos!
+  if (!alunoId) {
+      const linksUsuario = Array.from(document.querySelectorAll('.barra_de_escolhas a[href*="aluno="], a[href*="/utente/eu/aluno/"]'));
+      for (const a of linksUsuario) {
+          const raw = a.getAttribute('href') || "";
+          const matchAluno = raw.match(/[?&]aluno=(\d+)/);
+          const matchInst = raw.match(/[?&](?:institui%E7%E3o|instituicao)=(\d+)/);
+          if (matchAluno) alunoId = matchAluno[1];
+          if (matchInst) instId = matchInst[1];
+          if (alunoId) break;
+      }
+  }
+
+  // 3. Fallback garantido
+  if (!alunoId) alunoId = "139301";
+
   let urlHorario = "#";
   let urlTestes = "#";
   let urlExames = "#";
   let urlReservaGrupo = "#";
   let urlReservaIndiv = "#";
-  let alunoId = "";
-  let instId = "97747";
-  let anoId = "2026";
-
-  try {
-      alunoId = localStorage.getItem('clip_aluno_id') || "";
-      instId = localStorage.getItem('clip_inst_id') || "97747";
-      anoId = localStorage.getItem('clip_ano_id') || "2026";
-  } catch(e) {}
-
-  todosLinks.forEach(a => {
-      const raw = a.getAttribute('href') || "";
-      if (raw.indexOf('aluno=') !== -1) {
-          let parts = raw.split(/[?&]/);
-          parts.forEach(part => {
-              let kv = part.split('=');
-              if (kv.length === 2) {
-                  if (kv[0] === 'aluno') alunoId = kv[1];
-                  if (kv[0] === 'institui%E7%E3o' || kv[0] === 'instituicao') instId = kv[1];
-                  if (kv[0] === 'ano_lectivo') anoId = kv[1];
-              }
-          });
-      }
-  });
 
   if (alunoId) {
       try {
           localStorage.setItem('clip_aluno_id', alunoId);
           localStorage.setItem('clip_inst_id', instId);
-          localStorage.setItem('clip_ano_id', anoId);
-          // Guardar também em chrome.storage.local para o popup conseguir ler
-          chrome.storage.local.set({ clip_aluno_id: alunoId, clip_inst_id: instId, clip_ano_id: anoId });
+          // Guardar o ano corrente calculado (nunca um ano vindo da página)
+          localStorage.setItem('clip_ano_id', anoIdNavegacao);
+          chrome.storage.local.set({ clip_aluno_id: alunoId, clip_inst_id: instId, clip_ano_id: anoIdNavegacao });
       } catch(e) {}
 
-      
-      urlHorario = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo/hor%E1rio?ano_lectivo=${anoId}&aluno=${alunoId}&institui%E7%E3o=${instId}${periodoAtual.params}`;
-      urlTestes = `https://clip.fct.unl.pt/utente/eu/aluno/acto_curricular/inscri%E7%E3o/testes_de_avalia%E7%E3o?institui%E7%E3o=${instId}&aluno=${alunoId}&ano_lectivo=${anoId}${periodoAtual.params}`;
-      urlExames = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo/calend%E1rio?ano_lectivo=${anoId}&institui%E7%E3o=${instId}&aluno=${alunoId}${periodoAtual.params}`;
+      // modo_horário=2: mostra o horário individual com os turnos em que o aluno está inscrito
+      urlHorario = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo/hor%E1rio?aluno=${alunoId}&institui%E7%E3o=${instId}&ano_lectivo=${anoIdNavegacao}${periodoAtual.params}&modo_hor%E1rio=2`;
+      urlTestes = `https://clip.fct.unl.pt/utente/eu/aluno/acto_curricular/inscri%E7%E3o/testes_de_avalia%E7%E3o?institui%E7%E3o=${instId}&aluno=${alunoId}&ano_lectivo=${anoIdNavegacao}${periodoAtual.params}`;
+      urlExames = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo/calend%E1rio?ano_lectivo=${anoIdNavegacao}&institui%E7%E3o=${instId}&aluno=${alunoId}${periodoAtual.params}`;
       urlReservaGrupo = `https://clip.fct.unl.pt/utente/eu/aluno/reserva_de_espa%E7os?aluno=${alunoId}&institui%E7%E3o=${instId}&tipo_de_responsabilidade_sobre_espa%E7o=1&tipo_de_espa%E7o=gabtg`;
       urlReservaIndiv = `https://clip.fct.unl.pt/utente/eu/aluno/reserva_de_espa%E7os?aluno=${alunoId}&institui%E7%E3o=${instId}&tipo_de_responsabilidade_sobre_espa%E7o=1&tipo_de_espa%E7o=gabti`;
   }
@@ -653,7 +668,7 @@ async function criarPainelAcessoRapido() {
   const isAnoLectivoPage = baseURL.indexOf('/ano_lectivo?') !== -1;
   
   if (alunoId) {
-      urlCadeiras = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo?aluno=${alunoId}&institui%E7%E3o=${instId}&ano_lectivo=${anoId}`;
+      urlCadeiras = `https://clip.fct.unl.pt/utente/eu/aluno/ano_lectivo?aluno=${alunoId}&institui%E7%E3o=${instId}&ano_lectivo=${anoIdNavegacao}`;
   } else {
       const linkAnoLectivo = todosLinks.find(a => {
          const raw = a.getAttribute('href') || "";
