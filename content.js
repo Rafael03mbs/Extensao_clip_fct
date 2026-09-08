@@ -174,11 +174,18 @@ function sanitizarDarkElements(root = document) {
   if (localStorage.getItem('clip_dark_mode') === 'false') return;
 
   try {
-    // 1. Remover atributos de cor legados
+    // 1. Guardar e remover atributos de cor legados
     const comBg = root.querySelectorAll ? root.querySelectorAll('[bgcolor], [background]') : [];
     for (let i = 0; i < comBg.length; i++) {
-      comBg[i].removeAttribute('bgcolor');
-      comBg[i].removeAttribute('background');
+      const el = comBg[i];
+      if (el.hasAttribute('bgcolor') && !el.hasAttribute('data-clip-orig-bg')) {
+        el.setAttribute('data-clip-orig-bg', el.getAttribute('bgcolor'));
+      }
+      if (el.classList && (el.classList.contains('clip-aula-colorida') || el.classList.contains('clip-turno-colorido'))) {
+        continue;
+      }
+      el.removeAttribute('bgcolor');
+      el.removeAttribute('background');
     }
 
     // 2. Limpar fundos inline brancos e background-images legadas de caixas tb_ e inquéritos (icss_)
@@ -186,7 +193,7 @@ function sanitizarDarkElements(root = document) {
     for (let i = 0; i < comStyle.length; i++) {
       const el = comStyle[i];
       if (el.closest && el.closest('#clip-quick-access')) continue;
-      if (el.classList && el.classList.contains('clip-aula-colorida')) continue; // Ignorar as células de horário que colorimos
+      if (el.classList && (el.classList.contains('clip-aula-colorida') || el.classList.contains('clip-turno-colorido'))) continue; // Ignorar as células de horário e turnos que colorimos
       
       // Se for elemento de caixa legada (tb_), desativar imagem de fundo
       if (el.className && (typeof el.className === 'string') && (el.className.includes('tb_') || el.className.includes('_grd'))) {
@@ -226,7 +233,7 @@ function sanitizarDarkElements(root = document) {
             st.textContent = `
               html, body { background-color: #121212 !important; color: #e0e0e0 !important; }
               div, table, tr, td, th, form, fieldset, p, span { background-color: transparent !important; color: #e0e0e0 !important; }
-              [bgcolor]:not(.clip-aula-colorida) { background-color: transparent !important; }
+              [bgcolor]:not(.clip-aula-colorida):not(.clip-turno-colorido) { background-color: transparent !important; }
               input, select, textarea { background-color: #242424 !important; color: #fff !important; }
             `;
             (iframeDoc.head || iframeDoc.documentElement).appendChild(st);
@@ -251,6 +258,9 @@ try {
       sanitizarDarkElements(document);
       if (window.location.href.toLowerCase().includes('hor%e1rio') || window.location.href.toLowerCase().includes('horário')) {
           colorirHorario();
+      }
+      if (isPaginaInscricaoTurnos()) {
+          colorirInscricaoTurnos();
       }
     }
   });
@@ -417,6 +427,182 @@ function colorirHorario() {
 }
 
 
+// ==========================================
+// FUNÇÃO PARA COLORIR INSCRIÇÃO EM TURNOS (/pturno)
+// Esquema Semântico: Aceite (Verde), Sorteio (Azul), Opção (Neutro)
+// ==========================================
+function isPaginaInscricaoTurnos() {
+  const url = window.location.href.toLowerCase();
+  return url.includes('pturno') || 
+         url.includes('inscri%e7%e3o/pturno') || 
+         url.includes('inscrição/pturno') || 
+         !!document.querySelector('form[action*="pturno"]');
+}
+
+function colorirInscricaoTurnos() {
+  if (!isPaginaInscricaoTurnos()) return;
+
+  const tds = document.querySelectorAll('td[class*="turno_"], td.celulaDeCalendario');
+  if (tds.length === 0) return;
+
+  // 1. Mapear o estado por classe de turno (ex: turno_12858_p_1)
+  const turnoEstadoMap = new Map();
+
+  tds.forEach(td => {
+    const classList = Array.from(td.classList);
+    const turnoClass = classList.find(c => c.startsWith('turno_'));
+    const origBg = (td.getAttribute('data-clip-orig-bg') || td.getAttribute('bgcolor') || td.style.backgroundColor || '').toLowerCase().trim();
+    const input = td.querySelector('input[type="checkbox"], input[type="radio"]');
+    const titleAttr = (td.getAttribute('title') || '').toLowerCase();
+    const isSemVagas = /\b0\s*vaga/i.test(titleAttr) || titleAttr.includes('lotado') || titleAttr.includes('cheio');
+
+    let estado = null;
+
+    // A. Detectar por cor original do CLIP
+    if (origBg) {
+      if (origBg.includes('88ffff') || origBg === 'cyan' || origBg.includes('rgb(136, 255, 255)') || origBg.includes('136,255,255')) {
+        estado = 'sorteio';
+      } else if (origBg.includes('88ff88') || origBg.includes('98fb98') || origBg.includes('90ee90') || origBg.includes('rgb(136, 255, 136)') || origBg.includes('136,255,136')) {
+        estado = 'aceite';
+      } else if (origBg.includes('ff8888') || origBg.includes('ffaaaa') || origBg.includes('ffcccc') || origBg.includes('ff9999') || origBg.includes('ff6666') || origBg.includes('ff0000') || origBg === 'red') {
+        estado = 'ocupado';
+      } else if (origBg.startsWith('#') && origBg.length >= 7) {
+        const r = parseInt(origBg.slice(1, 3), 16);
+        const g = parseInt(origBg.slice(3, 5), 16);
+        const b = parseInt(origBg.slice(5, 7), 16);
+        if (b > 200 && g > 200 && r < 180) estado = 'sorteio';
+        else if (g > 200 && r < 180 && b < 180) estado = 'aceite';
+        else if (r > 180 && g < 180 && b < 180) estado = 'ocupado';
+      }
+    }
+
+    // B. Detectar por indicação explícita de sem vagas (0 vagas) no title
+    if (!estado && isSemVagas) {
+      estado = 'ocupado';
+    }
+
+    // C. Detectar por input (checkbox / radio)
+    if (!estado && input) {
+      estado = input.checked ? 'sorteio' : 'opcao';
+    }
+
+    // D. Detectar blocos sem input
+    if (!estado) {
+      const txt = td.innerText.trim();
+      if (txt.length > 0 && !input) {
+        // Se a cor original for verde (#88ff88), o aluno está colocado/aceite; caso contrário, é bloco ocupado/cheio
+        const isVerde = origBg && (origBg.includes('88ff88') || origBg.includes('98fb98') || origBg.includes('90ee90'));
+        estado = isVerde ? 'aceite' : 'ocupado';
+      }
+    }
+
+    if (turnoClass && estado) {
+      if (!turnoEstadoMap.has(turnoClass) || estado === 'sorteio' || estado === 'aceite' || estado === 'ocupado') {
+        turnoEstadoMap.set(turnoClass, estado);
+      }
+    }
+  });
+
+  // 2. Aplicar estado e classes a todas as células da grelha
+  tds.forEach(td => {
+    const classList = Array.from(td.classList);
+    const turnoClass = classList.find(c => c.startsWith('turno_'));
+    let estado = turnoClass ? turnoEstadoMap.get(turnoClass) : null;
+
+    if (!estado) {
+      const origBg = (td.getAttribute('data-clip-orig-bg') || td.getAttribute('bgcolor') || td.style.backgroundColor || '').toLowerCase().trim();
+      const input = td.querySelector('input[type="checkbox"], input[type="radio"]');
+      const titleAttr = (td.getAttribute('title') || '').toLowerCase();
+      const isSemVagas = /\b0\s*vaga/i.test(titleAttr) || titleAttr.includes('lotado') || titleAttr.includes('cheio');
+
+      if (origBg.includes('88ffff') || (input && input.checked)) {
+        estado = 'sorteio';
+      } else if (origBg.includes('88ff88')) {
+        estado = 'aceite';
+      } else if (isSemVagas || origBg.includes('ff8888') || origBg.includes('ffaaaa') || origBg.includes('ffcccc') || (!input && td.innerText.trim().length > 0)) {
+        estado = 'ocupado';
+      } else {
+        estado = 'opcao';
+      }
+    }
+
+    // Limpar eventos legados do CLIP que forçam estilos amarelos inline no hover
+    td.removeAttribute('onmouseover');
+    td.removeAttribute('onmouseout');
+    td.removeAttribute('bgcolor');
+    const tr = td.closest('tr');
+    if (tr) {
+      tr.removeAttribute('onmouseover');
+      tr.removeAttribute('onmouseout');
+    }
+
+    td.setAttribute('data-clip-turno-estado', estado);
+    td.classList.add('clip-turno-colorido');
+
+    // Sincronizar hover entre células do mesmo turno
+    if (turnoClass && !td.hasAttribute('data-clip-hover-bound')) {
+      td.setAttribute('data-clip-hover-bound', 'true');
+      td.addEventListener('mouseenter', () => {
+        document.querySelectorAll(`td.${turnoClass}`).forEach(el => el.classList.add('clip-turno-hover'));
+      });
+      td.addEventListener('mouseleave', () => {
+        document.querySelectorAll(`td.${turnoClass}`).forEach(el => el.classList.remove('clip-turno-hover'));
+      });
+    }
+  });
+
+  // 3. Colorir também células de legenda (se existirem na página)
+  const legendTds = document.querySelectorAll('td[data-clip-orig-bg], td[bgcolor]');
+  legendTds.forEach(td => {
+    if (td.classList.contains('clip-turno-colorido') || td.classList.contains('clip-aula-colorida')) return;
+    const bg = (td.getAttribute('data-clip-orig-bg') || td.getAttribute('bgcolor') || '').toLowerCase().trim();
+    if (bg.includes('88ff88') || bg.includes('98fb98')) {
+      td.setAttribute('data-clip-turno-estado', 'aceite');
+      td.classList.add('clip-turno-colorido');
+      td.removeAttribute('bgcolor');
+    } else if (bg.includes('88ffff')) {
+      td.setAttribute('data-clip-turno-estado', 'sorteio');
+      td.classList.add('clip-turno-colorido');
+      td.removeAttribute('bgcolor');
+    } else if (bg.includes('ff8888') || bg.includes('ffaaaa') || bg.includes('ffcccc') || bg.includes('ff0000') || bg === 'red') {
+      td.setAttribute('data-clip-turno-estado', 'ocupado');
+      td.classList.add('clip-turno-colorido');
+      td.removeAttribute('bgcolor');
+    }
+  });
+
+  // 4. Listener reativo para caixas de seleção (checkboxes e rádios)
+  if (!window._clipTurnoChangeListenerBound) {
+    window._clipTurnoChangeListenerBound = true;
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (!target || (target.type !== 'checkbox' && target.type !== 'radio')) return;
+
+      if (target.type === 'radio') {
+        const radios = document.querySelectorAll(`input[type="radio"][name="${target.name}"]`);
+        radios.forEach(radio => {
+          const tdCell = radio.closest('td[class*="turno_"]');
+          if (tdCell) {
+            const tc = Array.from(tdCell.classList).find(c => c.startsWith('turno_'));
+            const novoEstado = radio.checked ? 'sorteio' : 'opcao';
+            const targets = tc ? document.querySelectorAll(`td.${tc}`) : [tdCell];
+            targets.forEach(c => c.setAttribute('data-clip-turno-estado', novoEstado));
+          }
+        });
+      } else if (target.type === 'checkbox') {
+        const tdCell = target.closest('td[class*="turno_"]');
+        if (tdCell) {
+          const tc = Array.from(tdCell.classList).find(c => c.startsWith('turno_'));
+          const novoEstado = target.checked ? 'sorteio' : 'opcao';
+          const targets = tc ? document.querySelectorAll(`td.${tc}`) : [tdCell];
+          targets.forEach(c => c.setAttribute('data-clip-turno-estado', novoEstado));
+        }
+      }
+    });
+  }
+}
+
+
 function isPaginaPdfOuFicheiro() {
   const url = window.location.href.toLowerCase();
   const title = document.title.toLowerCase();
@@ -444,6 +630,11 @@ function initExtension() {
   // Correr logica de colorir horario
   if (window.location.href.toLowerCase().includes('hor%e1rio') || window.location.href.toLowerCase().includes('horário')) {
       colorirHorario();
+  }
+
+  // Correr logica de colorir inscricao em turnos
+  if (isPaginaInscricaoTurnos()) {
+      colorirInscricaoTurnos();
   }
 
   // Apenas renderizar o Painel de Acesso Rápido na frame principal (top-level) e fora de inquéritos/login/PDFs

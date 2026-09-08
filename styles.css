@@ -159,8 +159,8 @@ body.dark-mode-active,
 }
 
 /* 3. Limpeza Universal de Atributos e Estilos Inline Claros */
-.dark-mode-active *[bgcolor],
-.dark-mode-active *[background],
+.dark-mode-active *[bgcolor]:not(.clip-aula-colorida):not(.clip-turno-colorido),
+.dark-mode-active *[background]:not(.clip-aula-colorida):not(.clip-turno-colorido),
 .dark-mode-active *[style*="background: white"],
 .dark-mode-active *[style*="background:white"],
 .dark-mode-active *[style*="background: #fff"],
@@ -513,3 +513,152 @@ body:has(object[type="application/pdf"]) #clip-quick-access,
 embed[type="application/pdf"] ~ #clip-quick-access {
   display: none !important;
 }
+
+/* =========================================
+   12. ESTILIZAÇÃO DA INSCRIÇÃO EM TURNOS (/pturno)
+   ========================================= */
+
+/* Base para todas as células de turno */
+td[data-clip-turno-estado] {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px 6px !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease !important;
+}
+
+td[data-clip-turno-estado] input[type="checkbox"],
+td[data-clip-turno-estado] input[type="radio"] {
+  cursor: pointer !important;
+  margin: 3px auto !important;
+  display: block !important;
+  transform: scale(1.15) !important;
+}
+
+/* --- MODO ESCURO --- */
+
+/* 1. ACEITE (Verde Esmeralda Moderno) */
+.dark-mode-active td[data-clip-turno-estado="aceite"] {
+  background-color: #143823 !important;
+  background: linear-gradient(145deg, #164229 0%, #0f2c1b 100%) !important;
+  border: 1px solid #22c55e !important;
+  color: #f0fdf4 !important;
+  box-shadow: inset 0 0 6px rgba(34, 197, 94, 0.15);
+}
+.dark-mode-active td[data-clip-turno-estado="aceite"] * {
+  color: #f0fdf4 !important;
+}
+.dark-mode-active td[data-clip-turno-estado="aceite"]:hover,
+.dark-mode-active td[data-clip-turno-estado="aceite"].clip-turno-hover {
+  background: linear-gradient(145deg, #1c5233 0%, #133823 100%) !important;
+  border-color: #4ade80 !important;
+  filter: brightness(1.1);
+}
+
+/* 2. A SORTEIO / INSCRITO (Azul Safira Moderno) */
+.dark-mode-active td[data-clip-turno-estado="sorteio"] {
+  background-color: #172554 !important;
+  background: linear-gradient(145deg, #1e3a8a 0%, #172554 100%) !important;
+  border: 1px solid #3b82f6 !important;
+  color: #eff6ff !important;
+  box-shadow: inset 0 0 6px rgba(59, 130, 246, 0.2);
+}
+.dark-mode-active td[data-clip-turno-estado="sorteio"] * {
+  color: #eff6ff !important;
+}
+.dark-mode-active td[data-clip-turno-estado="sorteio"]:hover,
+.dark-mode-active td[data-clip-turno-estado="sorteio"].clip-turno-hover {
+  background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border-color: #60a5fa !important;
+  filter: brightness(1.1);
+}
+
+/* 3. OPÇÃO DISPONÍVEL (Neutro com contorno subtil/tracejado) */
+.dark-mode-active td[data-clip-turno-estado="opcao"] {
+  background-color: #1c2026 !important;
+  border: 1px dashed #4b5563 !important;
+  color: #cbd5e1 !important;
+  cursor: pointer !important;
+}
+.dark-mode-active td[data-clip-turno-estado="opcao"] * {
+  color: #cbd5e1 !important;
+}
+.dark-mode-active td[data-clip-turno-estado="opcao"]:hover,
+.dark-mode-active td[data-clip-turno-estado="opcao"].clip-turno-hover {
+  background-color: #272d37 !important;
+  border-color: #94a3b8 !important;
+  border-style: solid !important;
+}
+
+/* 4. TOTALMENTE OCUPADO / CHEIO (Vermelho Moderno) */
+.dark-mode-active td[data-clip-turno-estado="ocupado"] {
+  background-color: #3b1313 !important;
+  background: linear-gradient(145deg, #451a1a 0%, #2e0f0f 100%) !important;
+  border: 1px solid #ef4444 !important;
+  color: #fef2f2 !important;
+  box-shadow: inset 0 0 6px rgba(239, 68, 68, 0.2);
+}
+.dark-mode-active td[data-clip-turno-estado="ocupado"] * {
+  color: #fef2f2 !important;
+}
+.dark-mode-active td[data-clip-turno-estado="ocupado"]:hover,
+.dark-mode-active td[data-clip-turno-estado="ocupado"].clip-turno-hover {
+  background: linear-gradient(145deg, #5c2222 0%, #3d1414 100%) !important;
+  border-color: #f87171 !important;
+  filter: brightness(1.1);
+}
+
+/* --- MODO CLARO (quando dark mode desligado) --- */
+body:not(.dark-mode-active) td[data-clip-turno-estado="aceite"] {
+  background-color: #dcfce7 !important;
+  border: 1px solid #16a34a !important;
+  color: #14532d !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="aceite"] * {
+  color: #14532d !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="sorteio"] {
+  background-color: #dbeafe !important;
+  border: 1px solid #2563eb !important;
+  color: #1e40af !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="sorteio"] * {
+  color: #1e40af !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="opcao"] {
+  background-color: #f8fafc !important;
+  border: 1px dashed #94a3b8 !important;
+  color: #334155 !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="opcao"] * {
+  color: #334155 !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="ocupado"] {
+  background-color: #fee2e2 !important;
+  border: 1px solid #dc2626 !important;
+  color: #991b1b !important;
+}
+body:not(.dark-mode-active) td[data-clip-turno-estado="ocupado"] * {
+  color: #991b1b !important;
+}
+
+/* Grelha do calendário de turnos em Modo Escuro */
+.dark-mode-active .celulaSimplesDeCalendario_HC_D {
+  background-color: #141414 !important;
+  border: 1px solid #222222 !important;
+}
+.dark-mode-active .tituloCalendarioLinhas_EC,
+.dark-mode-active .tituloCalendarioLinhas_DC {
+  background-color: #181818 !important;
+  color: #94a3b8 !important;
+  font-weight: 600 !important;
+  border-color: #262626 !important;
+}
+.dark-mode-active [class*="tituloCalendarioColunas"] {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  font-weight: 600 !important;
+}
+
